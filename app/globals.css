@@ -1,0 +1,51 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #2c2c2a;
+  background: #faf8f3;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: white;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+button.active {
+  background: #2c2c2a;
+  color: white;
+  border-color: #2c2c2a;
+}
+
+input,
+select,
+textarea {
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 8px 10px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.pin-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px white;
+  font-size: 15px;
+}
+
+.pin-icon span {
+  transform: rotate(45deg);
+}

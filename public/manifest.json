@@ -1,0 +1,9 @@
+{
+  "name": "Foodie Passport",
+  "short_name": "Foodie Passport",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#2c2c2a",
+  "icons": []
+}
