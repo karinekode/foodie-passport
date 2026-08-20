@@ -22,8 +22,6 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
   const [saving, setSaving] = useState(false)
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null)
-  const nameRef = useRef(name)
-  nameRef.current = name
 
   useEffect(() => {
     let element: google.maps.places.PlaceAutocompleteElement | null = null
@@ -34,7 +32,7 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
       await place.fetchFields({ fields: ['displayName', 'location'] })
       if (!place.location) return
       onLocationFound(place.location.lat(), place.location.lng())
-      if (!nameRef.current.trim() && place.displayName) setName(place.displayName)
+      setName(place.displayName ?? '')
     }
 
     loadGooglePlaces()
@@ -101,7 +99,6 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
       <p className="card-title">Add a place</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div ref={searchContainerRef} />
-        <input placeholder="Restaurant name" value={name} onChange={(e) => setName(e.target.value)} />
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
@@ -129,7 +126,11 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
         </label>
 
         <p style={{ fontSize: 12, color: 'var(--ink)', opacity: 0.6, margin: 0, fontStyle: 'italic' }}>
-          {pendingLatLng ? 'Pin placed — ready to save.' : 'Search above, or tap the map to drop a pin.'}
+          {pendingLatLng
+            ? name
+              ? `${name} — pin placed, ready to save.`
+              : 'Pin placed — ready to save.'
+            : 'Search above, or tap the map to drop a pin.'}
         </p>
 
         <div style={{ display: 'flex', gap: 8 }}>
