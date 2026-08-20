@@ -6,8 +6,13 @@ import { supabase, Place } from '@/lib/supabaseClient'
 import FilterBar from '@/components/FilterBar'
 import PlaceDetail from '@/components/PlaceDetail'
 import AddPlaceForm from '@/components/AddPlaceForm'
+import { CornerFrame, Emblem, ImmigrationStamp, AirmailMark } from '@/components/PassportChrome'
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false })
+
+const today = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  .format(new Date())
+  .toUpperCase()
 
 export default function Home() {
   const [places, setPlaces] = useState<Place[]>([])
@@ -70,47 +75,62 @@ export default function Home() {
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: '0 auto', padding: '16px' }}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-        <input
-          placeholder="Search a place..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ flex: 1 }}
+    <div className="app-shell">
+      <div className="passport-book">
+        <CornerFrame />
+
+        <header className="book-header">
+          <ImmigrationStamp date={today} />
+          <AirmailMark />
+          <Emblem />
+          <h1 className="book-title">Foodie Passport</h1>
+          <p className="book-subtitle">Singapore · {places.length} places collected</p>
+        </header>
+
+        <div className="toolbar">
+          <div className="search-wrap">
+            <span className="search-icon">&#128269;</span>
+            <input placeholder="Search a place..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <button className="btn-primary" onClick={startAdding}>
+            + Add place
+          </button>
+        </div>
+
+        <FilterBar
+          active={activeCategory}
+          onChange={setActiveCategory}
+          favoritesOnly={favoritesOnly}
+          onFavoritesToggle={() => setFavoritesOnly((v) => !v)}
         />
-        <button onClick={startAdding}>+ Add place</button>
+
+        <div className="map-frame">
+          <CornerFrame />
+          <div style={{ height: 380 }}>
+            <MapView
+              places={filtered}
+              placingMode={adding}
+              onPinClick={handlePinClick}
+              onMapClick={handleMapClick}
+              center={[1.3521, 103.8198]}
+              pendingLocation={adding ? pendingLatLng : null}
+            />
+          </div>
+        </div>
+
+        {adding && (
+          <AddPlaceForm
+            pendingLatLng={pendingLatLng}
+            onLocationFound={handleLocationFound}
+            onCancel={cancelAdding}
+            onSaved={handleSaved}
+          />
+        )}
+
+        {selected && !adding && (
+          <PlaceDetail place={selected} onClose={() => setSelected(null)} onUpdated={handleUpdated} />
+        )}
       </div>
-
-      <FilterBar
-        active={activeCategory}
-        onChange={setActiveCategory}
-        favoritesOnly={favoritesOnly}
-        onFavoritesToggle={() => setFavoritesOnly((v) => !v)}
-      />
-
-      <div style={{ height: 380, borderRadius: 12, overflow: 'hidden', border: '1px solid #eee' }}>
-        <MapView
-          places={filtered}
-          placingMode={adding}
-          onPinClick={handlePinClick}
-          onMapClick={handleMapClick}
-          center={[1.3521, 103.8198]}
-          pendingLocation={adding ? pendingLatLng : null}
-        />
-      </div>
-
-      {adding && (
-        <AddPlaceForm
-          pendingLatLng={pendingLatLng}
-          onLocationFound={handleLocationFound}
-          onCancel={cancelAdding}
-          onSaved={handleSaved}
-        />
-      )}
-
-      {selected && !adding && (
-        <PlaceDetail place={selected} onClose={() => setSelected(null)} onUpdated={handleUpdated} />
-      )}
-    </main>
+    </div>
   )
 }

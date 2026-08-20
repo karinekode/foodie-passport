@@ -1,37 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --leather: #5c1418;
+  --leather-dark: #3a0d10;
+  --gold: #c6a04d;
+  --gold-light: #f0dca0;
+  --gold-dim: #c6a04d66;
+  --paper: #f4ead2;
+  --paper-dark: #e9dab3;
+  --ink: #5a2323;
+  --ink-dark: #3a2416;
+  --stamp-red: #9c2b2b;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'EB Garamond', Georgia, serif;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #2c2c2a;
-  background: #faf8f3;
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: var(--ink-dark);
+  background: radial-gradient(ellipse at 50% -10%, #7a2024, #4a1013 65%), linear-gradient(135deg, #6b1a1d, #3a0d10);
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 16px 60px;
+}
+
+.passport-book {
+  position: relative;
+  background: linear-gradient(180deg, var(--paper), var(--paper-dark));
+  border-radius: 18px;
+  padding: 26px 28px 30px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 1px #ffffff40;
+}
+
+.passport-book::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1.5px dashed var(--gold-dim);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--gold);
+  z-index: 2;
+  pointer-events: none;
+}
+.corner-tl {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 6px 0 0 0;
+}
+.corner-tr {
+  top: 8px;
+  right: 8px;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 6px 0 0;
+}
+.corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 6px;
+}
+.corner-br {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 6px 0;
+}
+
+.book-header {
+  position: relative;
+  text-align: center;
+  padding: 6px 0 18px;
+}
+
+.emblem {
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 2px 0 6px;
+}
+
+.book-subtitle {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink);
+  opacity: 0.75;
+  letter-spacing: 0.5px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.book-subtitle::before,
+.book-subtitle::after {
+  content: '';
+  width: 34px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+.stamp-immigration {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 96px;
+  padding: 6px 4px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 4px;
+  transform: rotate(-9deg);
+  color: var(--ink);
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  text-align: center;
+  pointer-events: none;
+}
+.stamp-line {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.stamp-line-lg {
+  font-size: 11px;
+  font-weight: 700;
+}
+.stamp-date {
+  font-style: italic;
+}
+
+.mark-airmail {
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  width: 74px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stamp-red) 0 7px,
+    var(--paper) 7px 10px,
+    #1c3f6e 10px 17px,
+    var(--paper) 17px 20px
+  );
+  opacity: 0.45;
+  border-radius: 3px;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+}
+.search-wrap input {
+  width: 100%;
+  padding-left: 34px;
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.5;
+  pointer-events: none;
+  font-size: 14px;
 }
 
 button {
   cursor: pointer;
   border-radius: 8px;
-  border: 1px solid #ddd;
-  background: white;
-  padding: 8px 12px;
-  font-size: 14px;
+  border: 1px solid var(--gold-dim);
+  background: var(--paper);
+  color: var(--ink-dark);
+  padding: 9px 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
 }
 
 button.active {
-  background: #2c2c2a;
-  color: white;
-  border-color: #2c2c2a;
+  background: var(--leather);
+  color: var(--paper);
+  border-color: var(--leather);
+}
+
+.btn-primary {
+  background: var(--leather);
+  color: var(--gold-light);
+  border: 1px solid var(--leather-dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-close {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--ink);
+  padding: 4px 8px;
+}
+
+.pill {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--gold-dim);
+  background: var(--paper);
+  color: var(--ink-dark);
+}
+.pill-active {
+  background: var(--leather);
+  border-style: solid;
+  border-color: var(--leather-dark);
+  color: var(--paper);
 }
 
 input,
 select,
 textarea {
   border-radius: 8px;
-  border: 1px solid #ddd;
-  padding: 8px 10px;
-  font-size: 14px;
+  border: 1px solid var(--gold-dim);
+  background: var(--paper);
+  color: var(--ink-dark);
+  padding: 9px 10px;
+  font-size: 15px;
+  font-family: var(--font-body);
   width: 100%;
+}
+
+.map-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 6px;
+  background: var(--paper-dark);
+  box-shadow: inset 0 0 0 1px var(--gold-dim);
+  margin: 4px 0 14px;
+}
+.map-frame .leaflet-container {
+  border-radius: 9px;
 }
 
 .pin-icon {
@@ -42,15 +287,152 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 2px white;
+  box-shadow: 0 0 0 2px var(--paper);
   font-size: 15px;
 }
-
 .pin-icon span {
   transform: rotate(45deg);
 }
-
 .pin-icon-pending {
-  background: #2c2c2a;
-  box-shadow: 0 0 0 2px white, 0 0 0 4px #2c2c2a55;
+  background: var(--leather);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #3a0d1055;
+}
+
+.pac-container {
+  z-index: 3000;
+}
+
+.card {
+  position: relative;
+  background: linear-gradient(180deg, var(--paper), var(--paper-dark));
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-top: 10px;
+  box-shadow: inset 0 0 0 1px var(--gold-dim);
+}
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+.detail-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: linear-gradient(180deg, var(--paper), var(--paper-dark));
+  border-radius: 12px;
+  margin-top: 10px;
+  box-shadow: inset 0 0 0 1px var(--gold-dim), 0 10px 24px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+.detail-spread::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  margin-left: -9px;
+  background: linear-gradient(90deg, transparent, #00000022, transparent);
+  pointer-events: none;
+}
+.page {
+  padding: 20px 22px;
+}
+.page-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 112px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.detail-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--ink);
+  margin: 0;
+}
+.detail-meta {
+  color: var(--ink);
+  opacity: 0.65;
+  font-size: 14px;
+  margin: 6px 0 0;
+  font-style: italic;
+}
+.detail-notes {
+  font-size: 15px;
+  margin: 14px 0 16px;
+  color: var(--ink-dark);
+}
+
+.photo-frame {
+  height: 130px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper-dark);
+  border: 1.5px dashed var(--gold-dim);
+}
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  color: var(--ink);
+  opacity: 0.4;
+}
+.photo-placeholder span {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.visa-stamp {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 92px;
+  height: 92px;
+  color: var(--stamp-red);
+  opacity: 0.7;
+  transform: rotate(-11deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .detail-spread {
+    grid-template-columns: 1fr;
+  }
+  .detail-spread::before {
+    left: 0;
+    right: 0;
+    top: 50%;
+    bottom: auto;
+    width: auto;
+    height: 18px;
+    margin-left: 0;
+    margin-top: -9px;
+    background: linear-gradient(180deg, transparent, #00000022, transparent);
+  }
+  .book-title {
+    font-size: 26px;
+  }
+  .stamp-immigration {
+    display: none;
+  }
 }

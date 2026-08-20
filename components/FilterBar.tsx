@@ -11,17 +11,17 @@ type Props = {
 
 export default function FilterBar({ active, onChange, favoritesOnly, onFavoritesToggle }: Props) {
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '4px 0 14px' }}>
       {CATEGORIES.map((c) => (
         <button
           key={c.id}
-          className={active === c.id ? 'active' : ''}
+          className={`pill ${active === c.id ? 'pill-active' : ''}`}
           onClick={() => onChange(active === c.id ? null : c.id)}
         >
           {c.emoji} {c.label}
         </button>
       ))}
-      <button className={favoritesOnly ? 'active' : ''} onClick={onFavoritesToggle}>
+      <button className={`pill ${favoritesOnly ? 'pill-active' : ''}`} onClick={onFavoritesToggle}>
         ❤️ Favorites
       </button>
     </div>

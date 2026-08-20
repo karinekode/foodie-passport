@@ -2,6 +2,7 @@
 
 import { Place, supabase } from '@/lib/supabaseClient'
 import { categoryInfo } from '@/lib/categories'
+import { CameraIcon, ClocheIcon, VisitedStamp } from '@/components/PassportChrome'
 
 type Props = {
   place: Place
@@ -23,54 +24,53 @@ export default function PlaceDetail({ place, onClose, onUpdated }: Props) {
   }
 
   return (
-    <div
-      style={{
-        background: 'white',
-        border: '1px solid #eee',
-        borderRadius: 12,
-        padding: '16px 18px',
-        marginTop: 10,
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <p style={{ fontWeight: 600, fontSize: 17, margin: 0 }}>
-            {info.emoji} {place.name}
-          </p>
-          <p style={{ color: '#888', fontSize: 13, margin: '4px 0' }}>
-            {'★'.repeat(place.rating)}
-            {'☆'.repeat(5 - place.rating)} · visited {place.visited_date}
-          </p>
+    <div className="detail-spread">
+      <div className="page">
+        <div className="detail-header">
+          <div>
+            <p className="detail-title">
+              {info.emoji} {place.name}
+            </p>
+            <p className="detail-meta">
+              {'★'.repeat(place.rating)}
+              {'☆'.repeat(5 - place.rating)} · visited {place.visited_date}
+            </p>
+          </div>
+          <button className="btn-close" onClick={onClose}>
+            ✕
+          </button>
         </div>
-        <button onClick={onClose}>✕</button>
+
+        <p className="detail-notes">{place.notes}</p>
+
+        <button className={`pill ${place.is_favorite ? 'pill-active' : ''}`} onClick={toggleFavorite}>
+          {place.is_favorite ? '♥ Favorited' : '♡ Favorite'}
+        </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, margin: '10px 0' }}>
-        <div style={{ flex: 1, height: 100, background: '#f4f2ea', borderRadius: 8, overflow: 'hidden' }}>
+      <div className="page page-right">
+        <div className="photo-frame">
           {place.selfie_photo_url ? (
             <img src={place.selfie_photo_url} alt="us" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
-            <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: '#aaa' }}>
-              no selfie yet
+            <div className="photo-placeholder">
+              <CameraIcon />
+              <span>Our photo</span>
             </div>
           )}
         </div>
-        <div style={{ flex: 1, height: 100, background: '#f4f2ea', borderRadius: 8, overflow: 'hidden' }}>
+        <div className="photo-frame">
           {place.food_photo_url ? (
             <img src={place.food_photo_url} alt="food" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
-            <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: '#aaa' }}>
-              no food photo yet
+            <div className="photo-placeholder">
+              <ClocheIcon />
+              <span>The food</span>
             </div>
           )}
         </div>
+        <VisitedStamp label="SINGAPORE" date={place.visited_date} />
       </div>
-
-      <p style={{ fontSize: 14, margin: '0 0 10px' }}>{place.notes}</p>
-
-      <button className={place.is_favorite ? 'active' : ''} onClick={toggleFavorite}>
-        {place.is_favorite ? '❤️ Favorited' : '🤍 Favorite'}
-      </button>
     </div>
   )
 }

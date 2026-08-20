@@ -3,18 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase, Place } from '@/lib/supabaseClient'
 import { CATEGORIES } from '@/lib/categories'
+import { loadGooglePlaces } from '@/lib/loadGoogleMaps'
 
 type Props = {
   pendingLatLng: { lat: number; lng: number } | null
   onLocationFound: (lat: number, lng: number) => void
   onCancel: () => void
   onSaved: (place: Place) => void
-}
-
-type SearchResult = {
-  display_name: string
-  lat: string
-  lon: string
 }
 
 export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel, onSaved }: Props) {
@@ -26,51 +21,37 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
   const [selfiePhoto, setSelfiePhoto] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchResult[]>([])
-  const [searching, setSearching] = useState(false)
-  const skipNextSearch = useRef(false)
+  const searchContainerRef = useRef<HTMLDivElement | null>(null)
+  const nameRef = useRef(name)
+  nameRef.current = name
 
   useEffect(() => {
-    if (skipNextSearch.current) {
-      skipNextSearch.current = false
-      return
-    }
-    if (query.trim().length < 3) {
-      setResults([])
-      return
-    }
-    const controller = new AbortController()
-    const timer = setTimeout(async () => {
-      setSearching(true)
-      try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(query)}`,
-          { signal: controller.signal }
-        )
-        const data = await res.json()
-        setResults(data as SearchResult[])
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') console.error(err)
-      } finally {
-        setSearching(false)
-      }
-    }, 400)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [query])
+    let element: google.maps.places.PlaceAutocompleteElement | null = null
+    let cancelled = false
 
-  function pickResult(r: SearchResult) {
-    const lat = parseFloat(r.lat)
-    const lng = parseFloat(r.lon)
-    onLocationFound(lat, lng)
-    if (!name.trim()) setName(r.display_name.split(',')[0])
-    skipNextSearch.current = true
-    setQuery(r.display_name)
-    setResults([])
-  }
+    const listener = async (ev: google.maps.places.PlacePredictionSelectEvent) => {
+      const place = ev.placePrediction.toPlace()
+      await place.fetchFields({ fields: ['displayName', 'location'] })
+      if (!place.location) return
+      onLocationFound(place.location.lat(), place.location.lng())
+      if (!nameRef.current.trim() && place.displayName) setName(place.displayName)
+    }
+
+    loadGooglePlaces()
+      .then((places) => {
+        if (cancelled || !searchContainerRef.current) return
+        element = new places.PlaceAutocompleteElement()
+        searchContainerRef.current.appendChild(element)
+        element.addEventListener('gmp-select', listener)
+      })
+      .catch((err) => console.error('Google Maps failed to load:', err))
+
+    return () => {
+      cancelled = true
+      element?.removeEventListener('gmp-select', listener as unknown as EventListener)
+      element?.remove()
+    }
+  }, [onLocationFound])
 
   async function uploadPhoto(file: File, prefix: string) {
   const safeName = file.name
@@ -116,44 +97,10 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
   }
 
   return (
-    <div style={{ background: '#f4f2ea', borderRadius: 12, padding: '16px 18px', marginTop: 10 }}>
-      <p style={{ fontWeight: 600, margin: '0 0 10px' }}>Add a place</p>
+    <div className="card">
+      <p className="card-title">Add a place</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ position: 'relative' }}>
-          <input
-            placeholder="Search for a place..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {(results.length > 0 || searching) && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
-                right: 0,
-                background: 'white',
-                border: '1px solid #ddd',
-                borderRadius: 8,
-                marginTop: 4,
-                zIndex: 1000,
-                maxHeight: 180,
-                overflowY: 'auto',
-              }}
-            >
-              {searching && <div style={{ padding: '8px 10px', fontSize: 13, color: '#888' }}>Searching...</div>}
-              {results.map((r, i) => (
-                <div
-                  key={i}
-                  onClick={() => pickResult(r)}
-                  style={{ padding: '8px 10px', fontSize: 13, cursor: 'pointer', borderTop: i > 0 ? '1px solid #f0f0f0' : 'none' }}
-                >
-                  {r.display_name}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <div ref={searchContainerRef} />
         <input placeholder="Restaurant name" value={name} onChange={(e) => setName(e.target.value)} />
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
           {CATEGORIES.map((c) => (
@@ -181,12 +128,12 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
           <input type="file" accept="image/*" onChange={(e) => setFoodPhoto(e.target.files?.[0] ?? null)} />
         </label>
 
-        <p style={{ fontSize: 12, color: '#888', margin: 0 }}>
+        <p style={{ fontSize: 12, color: 'var(--ink)', opacity: 0.6, margin: 0, fontStyle: 'italic' }}>
           {pendingLatLng ? 'Pin placed — ready to save.' : 'Search above, or tap the map to drop a pin.'}
         </p>
 
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={handleSave} disabled={saving || !pendingLatLng || !name.trim()} style={{ flex: 1 }}>
+          <button className="btn-primary" onClick={handleSave} disabled={saving || !pendingLatLng || !name.trim()} style={{ flex: 1 }}>
             {saving ? 'Saving...' : 'Save'}
           </button>
           <button onClick={onCancel}>Cancel</button>
