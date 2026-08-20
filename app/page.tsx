@@ -43,6 +43,10 @@ export default function Home() {
     [adding]
   )
 
+  const handleLocationFound = useCallback((lat: number, lng: number) => {
+    setPendingLatLng({ lat, lng })
+  }, [])
+
   function startAdding() {
     setSelected(null)
     setAdding(true)
@@ -91,11 +95,17 @@ export default function Home() {
           onPinClick={handlePinClick}
           onMapClick={handleMapClick}
           center={[1.3521, 103.8198]}
+          pendingLocation={adding ? pendingLatLng : null}
         />
       </div>
 
       {adding && (
-        <AddPlaceForm pendingLatLng={pendingLatLng} onCancel={cancelAdding} onSaved={handleSaved} />
+        <AddPlaceForm
+          pendingLatLng={pendingLatLng}
+          onLocationFound={handleLocationFound}
+          onCancel={cancelAdding}
+          onSaved={handleSaved}
+        />
       )}
 
       {selected && !adding && (

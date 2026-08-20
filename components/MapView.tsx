@@ -11,6 +11,16 @@ type Props = {
   onPinClick: (place: Place) => void
   onMapClick: (lat: number, lng: number) => void
   center: [number, number]
+  pendingLocation: { lat: number; lng: number } | null
+}
+
+function makePendingIcon() {
+  return L.divIcon({
+    html: `<div class="pin-icon pin-icon-pending"><span>📍</span></div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 30],
+    className: '',
+  })
 }
 
 function makeIcon(category: string) {
@@ -23,10 +33,11 @@ function makeIcon(category: string) {
   })
 }
 
-export default function MapView({ places, placingMode, onPinClick, onMapClick, center }: Props) {
+export default function MapView({ places, placingMode, onPinClick, onMapClick, center, pendingLocation }: Props) {
   const mapRef = useRef<L.Map | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const markersRef = useRef<L.Marker[]>([])
+  const pendingMarkerRef = useRef<L.Marker | null>(null)
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -64,6 +75,25 @@ export default function MapView({ places, placingMode, onPinClick, onMapClick, c
       return marker
     })
   }, [places, onPinClick])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+
+    if (!pendingLocation) {
+      pendingMarkerRef.current?.remove()
+      pendingMarkerRef.current = null
+      return
+    }
+
+    const latlng: [number, number] = [pendingLocation.lat, pendingLocation.lng]
+    if (pendingMarkerRef.current) {
+      pendingMarkerRef.current.setLatLng(latlng)
+    } else {
+      pendingMarkerRef.current = L.marker(latlng, { icon: makePendingIcon() }).addTo(map)
+    }
+    map.flyTo(latlng, Math.max(map.getZoom(), 16))
+  }, [pendingLocation])
 
   return <div ref={containerRef} style={{ height: '100%', width: '100%' }} />
 }

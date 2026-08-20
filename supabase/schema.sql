@@ -24,6 +24,16 @@ create policy "public insert" on places
 create policy "public update" on places
   for update using (true);
 
+create policy "public upload to photos"
+  on storage.objects for insert
+  to public
+  with check (bucket_id = 'photos');
+
+create policy "public read photos"
+  on storage.objects for select
+  to public
+  using (bucket_id = 'photos');
+
 -- Run this in the Supabase dashboard SQL editor.
 -- Then create a Storage bucket named "photos" and make it public
 -- (Storage -> New bucket -> name "photos" -> toggle Public).

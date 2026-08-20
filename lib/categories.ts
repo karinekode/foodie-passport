@@ -1,8 +1,8 @@
 export const CATEGORIES = [
-  { id: 'ramen', label: 'Ramen', emoji: '🍜', color: '#D85A30' },
-  { id: 'cafe', label: 'Cafes', emoji: '☕', color: '#0F6E56' },
   { id: 'japanese', label: 'Japanese', emoji: '🍣', color: '#534AB7' },
   { id: 'korean', label: 'Korean', emoji: '🇰🇷', color: '#993556' },
+  { id: 'western', label: 'Western', emoji: '🍝', color: '#0F6E56' },
+  { id: 'others', label: 'More', emoji: '🍽️', color: '#888780' },
 ] as const
 
 export function categoryInfo(id: string) {
