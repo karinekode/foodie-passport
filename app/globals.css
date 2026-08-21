@@ -447,6 +447,33 @@ textarea {
   background: white;
 }
 
+.carousel-edit-bar {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+.carousel-add,
+.carousel-remove {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: white;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.carousel-add:disabled,
+.carousel-remove:disabled {
+  opacity: 0.5;
+}
+
 .visa-stamp {
   position: absolute;
   bottom: 8px;

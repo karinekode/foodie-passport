@@ -1,19 +1,50 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CameraIcon } from '@/components/PassportChrome'
 
 type Props = {
   images: string[]
   resetKey: string
+  onRemove?: (index: number) => void
+  onAddFiles?: (files: FileList) => void
+  uploading?: boolean
 }
 
-export default function PhotoCarousel({ images, resetKey }: Props) {
+export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, uploading }: Props) {
   const [index, setIndex] = useState(0)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     setIndex(0)
   }, [resetKey])
+
+  const editable = !!onRemove || !!onAddFiles
+  const safeIndex = images.length > 0 ? Math.min(index, images.length - 1) : 0
+
+  const addButton = onAddFiles && (
+    <>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) onAddFiles(e.target.files)
+          e.target.value = ''
+        }}
+      />
+      <button
+        className="carousel-add"
+        aria-label="Add photos"
+        disabled={uploading}
+        onClick={() => fileInputRef.current?.click()}
+      >
+        {uploading ? '…' : '+'}
+      </button>
+    </>
+  )
 
   if (images.length === 0) {
     return (
@@ -22,11 +53,10 @@ export default function PhotoCarousel({ images, resetKey }: Props) {
           <CameraIcon />
           <span>No photos yet</span>
         </div>
+        {onAddFiles && <div className="carousel-edit-bar">{addButton}</div>}
       </div>
     )
   }
-
-  const safeIndex = Math.min(index, images.length - 1)
 
   return (
     <div className="photo-frame photo-carousel">
@@ -53,6 +83,21 @@ export default function PhotoCarousel({ images, resetKey }: Props) {
             ))}
           </div>
         </>
+      )}
+      {editable && (
+        <div className="carousel-edit-bar">
+          {onRemove && (
+            <button
+              className="carousel-remove"
+              aria-label="Remove this photo"
+              disabled={uploading}
+              onClick={() => onRemove(safeIndex)}
+            >
+              ✕
+            </button>
+          )}
+          {addButton}
+        </div>
       )}
     </div>
   )

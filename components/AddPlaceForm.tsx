@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { supabase, Place } from '@/lib/supabaseClient'
 import { CATEGORIES } from '@/lib/categories'
+import { uploadPhoto } from '@/lib/uploadPhoto'
 
 type Props = {
   pendingLatLng: { lat: number; lng: number } | null
@@ -25,15 +26,6 @@ export default function AddPlaceForm({ pendingLatLng, name, onCancel, onSaved }:
 
   function removePhoto(index: number) {
     setPhotos((prev) => prev.filter((_, i) => i !== index))
-  }
-
-  async function uploadPhoto(file: File) {
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`
-    const { error } = await supabase.storage.from('photos').upload(path, file)
-    if (error) throw error
-    const { data } = supabase.storage.from('photos').getPublicUrl(path)
-    return data.publicUrl
   }
 
   async function handleSave() {
