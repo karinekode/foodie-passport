@@ -11,14 +11,9 @@ import { loadGooglePlaces } from '@/lib/loadGoogleMaps'
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false })
 
-function formatToday() {
-  return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    .format(new Date())
-    .toUpperCase()
-}
+const STAMP_DATE = '18 AUG 2026'
 
 export default function Home() {
-  const today = formatToday()
   const [places, setPlaces] = useState<Place[]>([])
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
@@ -111,7 +106,7 @@ export default function Home() {
         <CornerFrame />
 
         <header className="book-header">
-          <ImmigrationStamp date={today} />
+          <ImmigrationStamp date={STAMP_DATE} />
           <AirmailMark />
           <Emblem />
           <h1 className="book-title">Foodie Passport</h1>
