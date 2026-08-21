@@ -189,6 +189,23 @@ body {
 .search-wrap {
   position: relative;
   flex: 1;
+  min-width: 0;
+}
+
+gmp-place-autocomplete {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--gold-dim);
+  border-radius: 8px;
+  background: var(--paper);
+  --gmp-mat-color-surface: var(--paper);
+  --gmp-mat-color-on-surface: var(--ink-dark);
+  --gmp-mat-color-on-surface-variant: var(--ink);
+  --gmp-mat-color-primary: var(--leather);
+  --gmp-mat-color-outline-decorative: var(--gold-dim);
+  --gmp-mat-font-family: var(--font-body);
 }
 
 button {
