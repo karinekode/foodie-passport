@@ -24,7 +24,15 @@ body {
   font-family: var(--font-body);
   font-size: 17px;
   color: var(--ink-dark);
-  background: radial-gradient(ellipse at 50% -10%, #7a2024, #4a1013 65%), linear-gradient(135deg, #6b1a1d, #3a0d10);
+  background-color: #5c1016;
+  background-image: radial-gradient(ellipse at 30% 12%, #ffffff26, transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='5' stitchTiles='stitch' result='noise'/%3E%3CfeComponentTransfer in='noise' result='sharp'%3E%3CfeFuncA type='gamma' amplitude='1' exponent='3' offset='0'/%3E%3C/feComponentTransfer%3E%3CfeDiffuseLighting in='sharp' lighting-color='%23b8464c' surfaceScale='1.8'%3E%3CfeDistantLight azimuth='235' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% -10%, #8a2229, #4a1013 68%),
+    linear-gradient(135deg, #741c22, #3a0d10);
+  background-blend-mode: soft-light, soft-light, normal, normal;
+  background-size: cover, 220px 220px, cover, cover;
+  background-repeat: no-repeat, repeat, no-repeat, no-repeat;
+  background-attachment: fixed, fixed, fixed, fixed;
   min-height: 100vh;
 }
 
