@@ -31,7 +31,9 @@ export function ImmigrationStamp({ date }: { date: string }) {
     <div className="stamp-immigration" aria-hidden>
       <div className="stamp-line stamp-line-lg">Singapore</div>
       <div className="stamp-line">Immigration</div>
-      <div className="stamp-line stamp-date">{date}</div>
+      <div className="stamp-line stamp-date" suppressHydrationWarning>
+        {date}
+      </div>
       <div className="stamp-line">Departed</div>
     </div>
   )

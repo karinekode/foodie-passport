@@ -10,11 +10,14 @@ import { CornerFrame, Emblem, ImmigrationStamp, AirmailMark } from '@/components
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false })
 
-const today = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-  .format(new Date())
-  .toUpperCase()
+function formatToday() {
+  return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    .format(new Date())
+    .toUpperCase()
+}
 
 export default function Home() {
+  const today = formatToday()
   const [places, setPlaces] = useState<Place[]>([])
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
