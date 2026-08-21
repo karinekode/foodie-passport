@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import { supabase, Place } from '@/lib/supabaseClient'
 import FilterBar from '@/components/FilterBar'
 import PlaceDetail from '@/components/PlaceDetail'
 import AddPlaceForm from '@/components/AddPlaceForm'
 import { CornerFrame, Emblem, ImmigrationStamp, AirmailMark } from '@/components/PassportChrome'
+import { loadGooglePlaces } from '@/lib/loadGoogleMaps'
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false })
 
@@ -25,6 +26,9 @@ export default function Home() {
   const [selected, setSelected] = useState<Place | null>(null)
   const [adding, setAdding] = useState(false)
   const [pendingLatLng, setPendingLatLng] = useState<{ lat: number; lng: number } | null>(null)
+  const [pendingName, setPendingName] = useState('')
+
+  const searchContainerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     supabase
@@ -33,6 +37,36 @@ export default function Home() {
       .order('created_at', { ascending: false })
       .then(({ data }) => setPlaces((data as Place[]) ?? []))
   }, [])
+
+  useEffect(() => {
+    if (!adding) return
+
+    let element: google.maps.places.PlaceAutocompleteElement | null = null
+    let cancelled = false
+
+    const listener = async (ev: google.maps.places.PlacePredictionSelectEvent) => {
+      const place = ev.placePrediction.toPlace()
+      await place.fetchFields({ fields: ['displayName', 'location'] })
+      if (!place.location) return
+      setPendingLatLng({ lat: place.location.lat(), lng: place.location.lng() })
+      setPendingName(place.displayName ?? '')
+    }
+
+    loadGooglePlaces()
+      .then((places) => {
+        if (cancelled || !searchContainerRef.current) return
+        element = new places.PlaceAutocompleteElement()
+        searchContainerRef.current.appendChild(element)
+        element.addEventListener('gmp-select', listener)
+      })
+      .catch((err) => console.error('Google Maps failed to load:', err))
+
+    return () => {
+      cancelled = true
+      element?.removeEventListener('gmp-select', listener as unknown as EventListener)
+      element?.remove()
+    }
+  }, [adding])
 
   const filtered = places
     .filter((p) => (activeCategory ? p.category === activeCategory : true))
@@ -51,25 +85,24 @@ export default function Home() {
     [adding]
   )
 
-  const handleLocationFound = useCallback((lat: number, lng: number) => {
-    setPendingLatLng({ lat, lng })
-  }, [])
-
   function startAdding() {
     setSelected(null)
     setAdding(true)
     setPendingLatLng(null)
+    setPendingName('')
   }
 
   function cancelAdding() {
     setAdding(false)
     setPendingLatLng(null)
+    setPendingName('')
   }
 
   function handleSaved(p: Place) {
     setPlaces((prev) => [p, ...prev])
     setAdding(false)
     setPendingLatLng(null)
+    setPendingName('')
   }
 
   function handleUpdated(p: Place) {
@@ -92,8 +125,14 @@ export default function Home() {
 
         <div className="toolbar">
           <div className="search-wrap">
-            <span className="search-icon">&#128269;</span>
-            <input placeholder="Search a place..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            {adding ? (
+              <div ref={searchContainerRef} />
+            ) : (
+              <>
+                <span className="search-icon">&#128269;</span>
+                <input placeholder="Search a place..." value={search} onChange={(e) => setSearch(e.target.value)} />
+              </>
+            )}
           </div>
           <button className="btn-primary" onClick={startAdding}>
             + Add place
@@ -124,7 +163,7 @@ export default function Home() {
         {adding && (
           <AddPlaceForm
             pendingLatLng={pendingLatLng}
-            onLocationFound={handleLocationFound}
+            name={pendingName}
             onCancel={cancelAdding}
             onSaved={handleSaved}
           />

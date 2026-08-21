@@ -1,55 +1,23 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { supabase, Place } from '@/lib/supabaseClient'
 import { CATEGORIES } from '@/lib/categories'
-import { loadGooglePlaces } from '@/lib/loadGoogleMaps'
 
 type Props = {
   pendingLatLng: { lat: number; lng: number } | null
-  onLocationFound: (lat: number, lng: number) => void
+  name: string
   onCancel: () => void
   onSaved: (place: Place) => void
 }
 
-export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel, onSaved }: Props) {
-  const [name, setName] = useState('')
+export default function AddPlaceForm({ pendingLatLng, name, onCancel, onSaved }: Props) {
   const [category, setCategory] = useState<string>(CATEGORIES[0].id)
   const [rating, setRating] = useState(5)
   const [notes, setNotes] = useState('')
   const [foodPhoto, setFoodPhoto] = useState<File | null>(null)
   const [selfiePhoto, setSelfiePhoto] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
-
-  const searchContainerRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    let element: google.maps.places.PlaceAutocompleteElement | null = null
-    let cancelled = false
-
-    const listener = async (ev: google.maps.places.PlacePredictionSelectEvent) => {
-      const place = ev.placePrediction.toPlace()
-      await place.fetchFields({ fields: ['displayName', 'location'] })
-      if (!place.location) return
-      onLocationFound(place.location.lat(), place.location.lng())
-      setName(place.displayName ?? '')
-    }
-
-    loadGooglePlaces()
-      .then((places) => {
-        if (cancelled || !searchContainerRef.current) return
-        element = new places.PlaceAutocompleteElement()
-        searchContainerRef.current.appendChild(element)
-        element.addEventListener('gmp-select', listener)
-      })
-      .catch((err) => console.error('Google Maps failed to load:', err))
-
-    return () => {
-      cancelled = true
-      element?.removeEventListener('gmp-select', listener as unknown as EventListener)
-      element?.remove()
-    }
-  }, [onLocationFound])
 
   async function uploadPhoto(file: File, prefix: string) {
   const safeName = file.name
@@ -98,7 +66,6 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
     <div className="card">
       <p className="card-title">Add a place</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div ref={searchContainerRef} />
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
@@ -129,7 +96,7 @@ export default function AddPlaceForm({ pendingLatLng, onLocationFound, onCancel,
           {pendingLatLng
             ? name
               ? `${name} — pin placed, ready to save.`
-              : 'Pin placed — ready to save.'
+              : 'Pin placed — pick a place from search above to name it.'
             : 'Search above, or tap the map to drop a pin.'}
         </p>
 
