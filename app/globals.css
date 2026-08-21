@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,500&display=swap');
 
 :root {
   --leather: #5c1418;
@@ -99,6 +99,18 @@ body {
   margin-bottom: 4px;
 }
 
+.book-owner {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+  text-transform: lowercase;
+  color: var(--ink);
+  opacity: 0.65;
+  letter-spacing: 0.3px;
+  margin: 4px 0 0;
+}
+
 .book-title {
   font-family: var(--font-display);
   font-weight: 800;
@@ -106,7 +118,7 @@ body {
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--ink);
-  margin: 2px 0 6px;
+  margin: 0 0 6px;
 }
 
 .book-subtitle {

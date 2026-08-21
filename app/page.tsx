@@ -114,6 +114,7 @@ export default function Home() {
           <ImmigrationStamp date={STAMP_DATE} />
           <AirmailMark />
           <Emblem />
+          <p className="book-owner">mingiekangz's</p>
           <h1 className="book-title">Foodie Passport</h1>
           <p className="book-subtitle">Singapore · {places.length} places collected</p>
         </header>
