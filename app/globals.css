@@ -454,8 +454,7 @@ textarea {
   display: flex;
   gap: 6px;
 }
-.carousel-add,
-.carousel-remove {
+.carousel-add {
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -469,8 +468,7 @@ textarea {
   justify-content: center;
   padding: 0;
 }
-.carousel-add:disabled,
-.carousel-remove:disabled {
+.carousel-add:disabled {
   opacity: 0.5;
 }
 

@@ -6,12 +6,11 @@ import { CameraIcon } from '@/components/PassportChrome'
 type Props = {
   images: string[]
   resetKey: string
-  onRemove?: (index: number) => void
   onAddFiles?: (files: FileList) => void
   uploading?: boolean
 }
 
-export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, uploading }: Props) {
+export default function PhotoCarousel({ images, resetKey, onAddFiles, uploading }: Props) {
   const [index, setIndex] = useState(0)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -19,11 +18,10 @@ export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, 
     setIndex(0)
   }, [resetKey])
 
-  const editable = !!onRemove || !!onAddFiles
   const safeIndex = images.length > 0 ? Math.min(index, images.length - 1) : 0
 
   const addButton = onAddFiles && (
-    <>
+    <div className="carousel-edit-bar">
       <input
         ref={fileInputRef}
         type="file"
@@ -43,7 +41,7 @@ export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, 
       >
         {uploading ? '…' : '+'}
       </button>
-    </>
+    </div>
   )
 
   if (images.length === 0) {
@@ -53,7 +51,7 @@ export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, 
           <CameraIcon />
           <span>No photos yet</span>
         </div>
-        {onAddFiles && <div className="carousel-edit-bar">{addButton}</div>}
+        {addButton}
       </div>
     )
   }
@@ -84,21 +82,7 @@ export default function PhotoCarousel({ images, resetKey, onRemove, onAddFiles, 
           </div>
         </>
       )}
-      {editable && (
-        <div className="carousel-edit-bar">
-          {onRemove && (
-            <button
-              className="carousel-remove"
-              aria-label="Remove this photo"
-              disabled={uploading}
-              onClick={() => onRemove(safeIndex)}
-            >
-              ✕
-            </button>
-          )}
-          {addButton}
-        </div>
-      )}
+      {addButton}
     </div>
   )
 }
