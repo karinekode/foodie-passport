@@ -24,6 +24,9 @@ create policy "public insert" on places
 create policy "public update" on places
   for update using (true);
 
+create policy "public delete" on places
+  for delete using (true);
+
 create policy "public upload to photos"
   on storage.objects for insert
   to public

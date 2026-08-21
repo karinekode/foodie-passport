@@ -100,6 +100,11 @@ export default function Home() {
     setSelected(p)
   }
 
+  function handleDeleted(id: string) {
+    setPlaces((prev) => prev.filter((x) => x.id !== id))
+    setSelected(null)
+  }
+
   return (
     <div className="app-shell">
       <div className="passport-book">
@@ -153,7 +158,12 @@ export default function Home() {
         )}
 
         {selected && !adding && (
-          <PlaceDetail place={selected} onClose={() => setSelected(null)} onUpdated={handleUpdated} />
+          <PlaceDetail
+            place={selected}
+            onClose={() => setSelected(null)}
+            onUpdated={handleUpdated}
+            onDeleted={handleDeleted}
+          />
         )}
       </div>
     </div>
