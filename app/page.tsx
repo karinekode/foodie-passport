@@ -22,7 +22,6 @@ export default function Home() {
   const [places, setPlaces] = useState<Place[]>([])
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Place | null>(null)
   const [adding, setAdding] = useState(false)
   const [pendingLatLng, setPendingLatLng] = useState<{ lat: number; lng: number } | null>(null)
@@ -39,8 +38,6 @@ export default function Home() {
   }, [])
 
   useEffect(() => {
-    if (!adding) return
-
     let element: google.maps.places.PlaceAutocompleteElement | null = null
     let cancelled = false
 
@@ -48,6 +45,7 @@ export default function Home() {
       const place = ev.placePrediction.toPlace()
       await place.fetchFields({ fields: ['displayName', 'location'] })
       if (!place.location) return
+      setSelected(null)
       setPendingLatLng({ lat: place.location.lat(), lng: place.location.lng() })
       setPendingName(place.displayName ?? '')
     }
@@ -66,12 +64,11 @@ export default function Home() {
       element?.removeEventListener('gmp-select', listener as unknown as EventListener)
       element?.remove()
     }
-  }, [adding])
+  }, [])
 
   const filtered = places
     .filter((p) => (activeCategory ? p.category === activeCategory : true))
     .filter((p) => (favoritesOnly ? p.is_favorite : true))
-    .filter((p) => (search ? p.name.toLowerCase().includes(search.toLowerCase()) : true))
 
   const handlePinClick = useCallback((p: Place) => {
     setAdding(false)
@@ -88,8 +85,6 @@ export default function Home() {
   function startAdding() {
     setSelected(null)
     setAdding(true)
-    setPendingLatLng(null)
-    setPendingName('')
   }
 
   function cancelAdding() {
@@ -125,14 +120,7 @@ export default function Home() {
 
         <div className="toolbar">
           <div className="search-wrap">
-            {adding ? (
-              <div ref={searchContainerRef} />
-            ) : (
-              <>
-                <span className="search-icon">&#128269;</span>
-                <input placeholder="Search a place..." value={search} onChange={(e) => setSearch(e.target.value)} />
-              </>
-            )}
+            <div ref={searchContainerRef} />
           </div>
           <button className="btn-primary" onClick={startAdding}>
             + Add place
@@ -155,7 +143,7 @@ export default function Home() {
               onPinClick={handlePinClick}
               onMapClick={handleMapClick}
               center={[1.3521, 103.8198]}
-              pendingLocation={adding ? pendingLatLng : null}
+              pendingLocation={pendingLatLng}
             />
           </div>
         </div>
