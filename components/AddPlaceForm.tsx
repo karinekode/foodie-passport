@@ -15,27 +15,32 @@ export default function AddPlaceForm({ pendingLatLng, name, onCancel, onSaved }:
   const [category, setCategory] = useState<string>(CATEGORIES[0].id)
   const [rating, setRating] = useState(5)
   const [notes, setNotes] = useState('')
-  const [foodPhoto, setFoodPhoto] = useState<File | null>(null)
-  const [selfiePhoto, setSelfiePhoto] = useState<File | null>(null)
+  const [photos, setPhotos] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
 
-  async function uploadPhoto(file: File, prefix: string) {
-  const safeName = file.name
-    .toLowerCase()
-    .replace(/[^a-z0-9.]+/g, '-')
-  const path = `${prefix}-${Date.now()}-${safeName}`
-  const { error } = await supabase.storage.from('photos').upload(path, file)
-  if (error) throw error
-  const { data } = supabase.storage.from('photos').getPublicUrl(path)
-  return data.publicUrl
+  function addPhotos(files: FileList | null) {
+    if (!files) return
+    setPhotos((prev) => [...prev, ...Array.from(files)])
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  async function uploadPhoto(file: File) {
+    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`
+    const { error } = await supabase.storage.from('photos').upload(path, file)
+    if (error) throw error
+    const { data } = supabase.storage.from('photos').getPublicUrl(path)
+    return data.publicUrl
   }
 
   async function handleSave() {
     if (!name.trim() || !pendingLatLng) return
     setSaving(true)
     try {
-      const foodUrl = foodPhoto ? await uploadPhoto(foodPhoto, 'food') : null
-      const selfieUrl = selfiePhoto ? await uploadPhoto(selfiePhoto, 'selfie') : null
+      const photoUrls = await Promise.all(photos.map(uploadPhoto))
 
       const { data, error } = await supabase
         .from('places')
@@ -46,8 +51,7 @@ export default function AddPlaceForm({ pendingLatLng, name, onCancel, onSaved }:
           lng: pendingLatLng.lng,
           rating,
           notes,
-          food_photo_url: foodUrl,
-          selfie_photo_url: selfieUrl,
+          photo_urls: photoUrls,
         })
         .select()
         .single()
@@ -83,14 +87,45 @@ export default function AddPlaceForm({ pendingLatLng, name, onCancel, onSaved }:
           </select>
           <input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
+
         <label style={{ fontSize: 13 }}>
-          Selfie with the food
-          <input type="file" accept="image/*" onChange={(e) => setSelfiePhoto(e.target.files?.[0] ?? null)} />
+          Photos
+          <input type="file" accept="image/*" multiple onChange={(e) => addPhotos(e.target.files)} />
         </label>
-        <label style={{ fontSize: 13 }}>
-          Photo of the food
-          <input type="file" accept="image/*" onChange={(e) => setFoodPhoto(e.target.files?.[0] ?? null)} />
-        </label>
+
+        {photos.length > 0 && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {photos.map((file, i) => (
+              <div key={i} style={{ position: 'relative', width: 56, height: 56 }}>
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt={file.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 6 }}
+                />
+                <button
+                  onClick={() => removePhoto(i)}
+                  aria-label="Remove photo"
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -6,
+                    width: 18,
+                    height: 18,
+                    padding: 0,
+                    borderRadius: '50%',
+                    fontSize: 11,
+                    lineHeight: '16px',
+                    background: 'var(--leather)',
+                    color: 'var(--paper)',
+                    border: 'none',
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         <p style={{ fontSize: 12, color: 'var(--ink)', opacity: 0.6, margin: 0, fontStyle: 'italic' }}>
           {pendingLatLng

@@ -382,7 +382,8 @@ textarea {
 }
 
 .photo-frame {
-  height: 130px;
+  position: relative;
+  height: 210px;
   border-radius: 8px;
   overflow: hidden;
   background: var(--paper-dark);
@@ -403,6 +404,47 @@ textarea {
   font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.35);
+  color: white;
+  font-size: 17px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.carousel-arrow-prev {
+  left: 8px;
+}
+.carousel-arrow-next {
+  right: 8px;
+}
+.carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+}
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.carousel-dot-active {
+  background: white;
 }
 
 .visa-stamp {

@@ -10,8 +10,13 @@ create table places (
   is_favorite boolean default false,
   food_photo_url text,
   selfie_photo_url text,
+  photo_urls text[] default '{}',
   created_at timestamptz default now()
 );
+
+-- If the table already exists (i.e. you're not running this from scratch),
+-- run this instead to add the new column:
+-- alter table places add column if not exists photo_urls text[] default '{}';
 
 alter table places enable row level security;
 

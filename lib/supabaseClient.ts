@@ -17,4 +17,5 @@ export type Place = {
   is_favorite: boolean
   food_photo_url: string | null
   selfie_photo_url: string | null
+  photo_urls: string[] | null
 }
