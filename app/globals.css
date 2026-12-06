@@ -704,3 +704,13 @@ textarea {
     height: 48px;
   }
 }
+
+.entry-open > .entry {
+  background: #c6a04d26;
+}
+.entry-detail {
+  padding: 4px 0 14px;
+}
+.entry-detail .detail-spread {
+  margin-top: 4px;
+}

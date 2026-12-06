@@ -19,6 +19,9 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selected, setSelected] = useState<Place | null>(null)
+  // Where the open entry was picked: from the list it opens in place under its
+  // row; from the map it opens above the list, next to the map.
+  const [selectedFromList, setSelectedFromList] = useState(false)
   const [adding, setAdding] = useState(false)
   const [pendingLatLng, setPendingLatLng] = useState<{ lat: number; lng: number } | null>(null)
   const [pendingName, setPendingName] = useState('')
@@ -69,6 +72,7 @@ export default function Home() {
   const handlePinClick = useCallback((p: Place) => {
     setAdding(false)
     setSelected(p)
+    setSelectedFromList(false)
   }, [])
 
   const handleMapClick = useCallback(
@@ -80,9 +84,14 @@ export default function Home() {
 
   function openFromList(p: Place) {
     setAdding(false)
+    if (selected?.id === p.id && selectedFromList) {
+      setSelected(null) // tapping the open entry again folds it away
+      return
+    }
     setSelected(p)
+    setSelectedFromList(true)
     requestAnimationFrame(() =>
-      document.querySelector('.detail-spread')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.querySelector('.entry-open .detail-spread')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     )
   }
 
@@ -167,7 +176,7 @@ export default function Home() {
           />
         )}
 
-        {selected && !adding && (
+        {selected && !adding && !selectedFromList && (
           <PlaceDetail
             place={selected}
             onClose={() => setSelected(null)}
@@ -176,7 +185,19 @@ export default function Home() {
           />
         )}
 
-        <EntryList places={filtered} onSelect={openFromList} />
+        <EntryList
+          places={filtered}
+          onSelect={openFromList}
+          openId={selected && !adding && selectedFromList ? selected.id : null}
+          renderOpen={(p) => (
+            <PlaceDetail
+              place={selected ?? p}
+              onClose={() => setSelected(null)}
+              onUpdated={handleUpdated}
+              onDeleted={handleDeleted}
+            />
+          )}
+        />
       </div>
     </div>
   )

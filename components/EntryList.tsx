@@ -7,6 +7,8 @@ import { categoryInfo } from '@/lib/categories'
 type Props = {
   places: Place[]
   onSelect: (p: Place) => void
+  openId: string | null
+  renderOpen: (p: Place) => React.ReactNode
 }
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
@@ -22,7 +24,7 @@ function sortKey(p: Place & { created_at?: string }) {
   return `${p.visited_date ?? ''} ${p.created_at ?? ''}`
 }
 
-export default function EntryList({ places, onSelect }: Props) {
+export default function EntryList({ places, onSelect, openId, renderOpen }: Props) {
   const [newestFirst, setNewestFirst] = useState(true)
 
   const sorted = [...places].sort((a, b) => {
@@ -62,8 +64,8 @@ export default function EntryList({ places, onSelect }: Props) {
             const thumb = p.photo_urls?.[0] ?? p.food_photo_url ?? p.selfie_photo_url
             const tilt = ((i * 7) % 9) - 4 // small, steady variety in stamp angle
             return (
-              <li key={p.id}>
-                <button className="entry" onClick={() => onSelect(p)}>
+              <li key={p.id} className={p.id === openId ? 'entry-open' : undefined}>
+                <button className="entry" onClick={() => onSelect(p)} aria-expanded={p.id === openId}>
                   <span
                     className="entry-stamp"
                     style={{ color: cat.color, transform: `rotate(${tilt}deg)` }}
@@ -96,6 +98,7 @@ export default function EntryList({ places, onSelect }: Props) {
                     </span>
                   )}
                 </button>
+                {p.id === openId && <div className="entry-detail">{renderOpen(p)}</div>}
               </li>
             )
           })}
