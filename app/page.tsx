@@ -6,6 +6,7 @@ import { supabase, Place } from '@/lib/supabaseClient'
 import FilterBar from '@/components/FilterBar'
 import PlaceDetail from '@/components/PlaceDetail'
 import AddPlaceForm from '@/components/AddPlaceForm'
+import EntryList from '@/components/EntryList'
 import { CornerFrame, Emblem, ImmigrationStamp, AirmailMark } from '@/components/PassportChrome'
 import { loadGooglePlaces } from '@/lib/loadGoogleMaps'
 
@@ -76,6 +77,14 @@ export default function Home() {
     },
     [adding]
   )
+
+  function openFromList(p: Place) {
+    setAdding(false)
+    setSelected(p)
+    requestAnimationFrame(() =>
+      document.querySelector('.detail-spread')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    )
+  }
 
   function startAdding() {
     setSelected(null)
@@ -166,6 +175,8 @@ export default function Home() {
             onDeleted={handleDeleted}
           />
         )}
+
+        <EntryList places={filtered} onSelect={openFromList} />
       </div>
     </div>
   )
