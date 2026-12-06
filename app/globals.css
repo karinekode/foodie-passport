@@ -204,6 +204,9 @@ body {
   display: flex;
   gap: 10px;
   margin-bottom: 12px;
+  /* Keep the place-search suggestions above the map below it. */
+  position: relative;
+  z-index: 10;
 }
 
 .search-wrap {
@@ -298,6 +301,9 @@ textarea {
   background: var(--paper-dark);
   box-shadow: inset 0 0 0 1px var(--gold-dim);
   margin: 4px 0 14px;
+  /* Contain Leaflet's own z-indexes (controls are 1000) inside the map. */
+  isolation: isolate;
+  z-index: 0;
 }
 .map-frame .leaflet-container {
   border-radius: 9px;
